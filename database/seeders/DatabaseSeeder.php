@@ -17,14 +17,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            CategorySeeder::class,
-            ProductSeeder::class,
+            StudentSeeder::class,
+            SettingSeeder::class,
         ]);
 
         User::updateOrCreate(
-            ['email' => 'admin@warung.com'],
+            ['email' => 'admin@sekolah.com'],
             [
-                'name' => 'Admin Warung',
+                'name' => 'Admin Sekolah',
                 'password' => Hash::make('password'),
                 'is_admin' => true,
             ]

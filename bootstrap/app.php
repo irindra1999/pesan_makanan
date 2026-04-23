@@ -16,5 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Throwable $e, $request) {
+            if (!config('app.debug')) {
+                return response()->view('errors.500', [], 500);
+            }
+        });
     })->create();

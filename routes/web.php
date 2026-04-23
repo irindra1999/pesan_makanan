@@ -1,18 +1,45 @@
 <?php
 
-use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\AdminAnnouncementController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AdminOrderController;
-use App\Http\Controllers\AdminProductController;
+use App\Http\Controllers\AdminSettingController;
+use App\Http\Controllers\AdminStudentController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\StyleGuideController;
+use App\Http\Controllers\StudentController;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/', [StudentController::class, 'index'])->name('home');
+Route::post('/check', [StudentController::class, 'check'])->name('students.check');
+Route::get('/result/{token}', [StudentController::class, 'show'])->name('students.show');
+Route::get('/download/{token}', [StudentController::class, 'download'])->name('students.download');
+
+Route::get('/public-storage/{path}', function (string $path) {
+    $normalizedPath = str_replace(['\\', "\0"], '/', $path);
+
+    if (preg_match('#(^|/)\.\.(/|$)#', $normalizedPath) === 1) {
+        abort(404);
+    }
+
+    if (! Str::startsWith($normalizedPath, ['signatures/', 'stamps/', 'kop-logos/'])) {
+        abort(404);
+    }
+
+    if (! Storage::disk('public')->exists($normalizedPath)) {
+        abort(404);
+    }
+
+    $fullPath = Storage::disk('public')->path($normalizedPath);
+    $mimeType = File::mimeType($fullPath) ?: 'application/octet-stream';
+
+    return response()->file($fullPath, [
+        'Content-Type' => $mimeType,
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->name('public.storage');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -20,35 +47,26 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::prefix('admin')->middleware('admin')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
-    Route::resource('products', AdminProductController::class)->names('admin.products');
-    Route::resource('categories', AdminCategoryController::class)->names('admin.categories');
-    Route::get('orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
-    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('admin.orders.show');
-    Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('admin.orders.update');
-    Route::delete('orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
-});
+    Route::post('/students/import', [AdminStudentController::class, 'import'])->name('admin.students.import');
+    Route::get('/students/export', [AdminStudentController::class, 'export'])->name('admin.students.export');
+    Route::get('/students/template', [AdminStudentController::class, 'template'])->name('admin.students.template');
+    Route::get('/students/{student}/download', [AdminStudentController::class, 'download'])->name('admin.students.download');
+    Route::delete('/students/delete-all', [AdminStudentController::class, 'deleteAll'])->name('admin.students.delete-all');
+    Route::resource('students', AdminStudentController::class)->names('admin.students');
+    Route::get('/announcement', [AdminAnnouncementController::class, 'index'])->name('admin.announcement.index');
+    Route::post('/announcement', [AdminAnnouncementController::class, 'update'])->name('admin.announcement.update');
+    Route::get('/settings', [AdminSettingController::class, 'index'])->name('admin.settings.index');
+    Route::post('/settings', [AdminSettingController::class, 'update'])->name('admin.settings.update');
 
-Route::prefix('menu')->group(function () {
-    Route::get('/', [MenuController::class, 'index'])->name('menu.index');
-    Route::get('/{slug}', [MenuController::class, 'show'])->name('menu.show');
-});
+    // Subject Management Routes
+    Route::get('/subjects', [SubjectController::class, 'index'])->name('admin.subjects.index');
+    Route::post('/subjects/category', [SubjectController::class, 'storeCategory'])->name('admin.subjects.store-category');
+    Route::put('/subjects/category/{category}', [SubjectController::class, 'updateCategory'])->name('admin.subjects.update-category');
+    Route::delete('/subjects/category/{category}', [SubjectController::class, 'destroyCategory'])->name('admin.subjects.destroy-category');
+    Route::post('/subjects/subject', [SubjectController::class, 'storeSubject'])->name('admin.subjects.store-subject');
+    Route::put('/subjects/subject/{subject}', [SubjectController::class, 'update'])->name('admin.subjects.update');
+    Route::delete('/subjects/subject/{subject}', [SubjectController::class, 'destroy'])->name('admin.subjects.destroy');
 
-Route::prefix('cart')->group(function () {
-    Route::get('/', [CartController::class, 'index'])->name('cart.index');
-    Route::get('/count', [CartController::class, 'count'])->name('cart.count');
-    Route::post('/add', [CartController::class, 'add'])->name('cart.add');
-    Route::post('/update/{productId}', [CartController::class, 'update'])->name('cart.update');
-    Route::post('/remove/{productId}', [CartController::class, 'remove'])->name('cart.remove');
-    Route::post('/clear', [CartController::class, 'clear'])->name('cart.clear');
-    Route::post('/update-order-notes', [CartController::class, 'updateOrderNotes'])->name('cart.update-order-notes');
+    Route::get('/profile', [AdminController::class, 'profile'])->name('admin.profile');
+    Route::post('/profile', [AdminController::class, 'updateProfile'])->name('admin.profile.update');
 });
-
-Route::prefix('order')->group(function () {
-    Route::get('/checkout', [OrderController::class, 'checkout'])->name('order.checkout');
-    Route::post('/store', [OrderController::class, 'store'])->name('order.store');
-    Route::get('/success/{orderNumber}', [OrderController::class, 'success'])->name('order.success');
-    Route::get('/status', [OrderController::class, 'status'])->name('order.status');
-    Route::post('/upload-payment/{orderNumber}', [OrderController::class, 'uploadPaymentProof'])->name('order.upload-payment');
-});
-
-Route::get('/style-guide', [StyleGuideController::class, 'index'])->name('style.guide');

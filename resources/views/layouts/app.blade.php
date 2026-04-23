@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Warung Makan - Pesan Makanan Online')</title>
+    <title>@yield('title', 'Pengumuman SKL - Cek Kelulusan Online')</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -15,11 +15,12 @@
     <!-- Custom CSS -->
 <style>
 :root {
-    --color-primary: #7C3AED;
-    --color-primary-hover: #6D28D9;
-    --color-secondary: #06B6D4;
-    --color-secondary-hover: #0891B2;
-    --color-accent: #F59E0B;
+    --color-primary: #2563EB;         /* Biru utama */
+    --color-primary-hover: #1D4ED8;   /* Biru lebih gelap saat hover */
+    --color-secondary: #3B82F6;       /* Biru terang */
+    --color-secondary-hover: #2563EB; 
+    --color-accent: #60A5FA;          /* Biru soft */
+
     --color-neutral-100: #F8FAFC;
     --color-neutral-300: #CBD5E1;
     --color-neutral-900: #0F172A;
@@ -39,6 +40,24 @@ body {
     color: var(--color-neutral-900);
     min-height: 100vh;
     font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Pagination Fix for Mobile */
+.pagination svg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+}
+.pagination .page-link {
+    padding: 0.5rem 0.75rem;
+}
+@media (max-width: 576px) {
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .pagination .page-item {
+        margin: 2px;
+    }
 }
 
 /* ===============================
@@ -224,97 +243,159 @@ h1, h2, h3 {
 .navbar {
     position: sticky;
     top: 0;
-    z-index: 1020;
-    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.9)) !important;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    z-index: 1050;
+    background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(248,250,252,0.95)) !important;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 12px 0;
 }
-.navbar::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
-    background-size: 200% 100%;
-    animation: navbar-gradient-move 6s linear infinite;
-}
-@keyframes navbar-gradient-move {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 100% 50%; }
-}
-.navbar.scrolled {
-    background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(248,250,252,0.96)) !important;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
-}
+
 .navbar-brand {
-    font-weight: 700;
-    font-size: 1.5rem;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
 }
+
 .navbar-brand span {
     background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
-.navbar-brand .rounded-circle {
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.navbar-brand:hover .rounded-circle {
-    transform: rotate(-6deg) scale(1.05);
-    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
-}
+
 .nav-link {
-    color: var(--color-neutral-900);
-    border-radius: 999px;
-    padding: 8px 14px;
-    transition: all 0.25s ease;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 8px 16px !important;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    margin: 0 2px;
 }
+
 .nav-link:hover {
     color: var(--color-primary);
-    background: rgba(124, 58, 237, 0.08);
+    background: rgba(37, 99, 235, 0.05);
 }
+
 .nav-link.active {
-    color: #fff !important;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.25);
+    color: var(--color-primary) !important;
+    background: rgba(37, 99, 235, 0.1);
 }
-.nav-link::after {
-    content: "";
-    display: block;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-    transform: scaleX(0);
-    transition: transform 0.25s ease;
-    margin-top: 4px;
-}
-.nav-link:hover::after,
-.nav-link.active::after {
-    transform: scaleX(1);
-}
-.cart-icon-wrapper {
+
+.navbar-toggler {
     padding: 8px;
-    border-radius: 12px;
-    transition: all 0.25s ease;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.03);
+    transition: all 0.2s ease;
 }
-.cart-icon-wrapper:hover {
-    background: rgba(124, 58, 237, 0.08);
-    transform: translateY(-1px);
+
+.navbar-toggler:hover {
+    background: rgba(0,0,0,0.06);
 }
-.btn-login-nav {
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: #fff !important;
-    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
-    transition: filter 0.25s ease, transform 0.25s ease;
+
+/* Dropdown styling */
+.dropdown-menu {
+    border-radius: 16px !important;
+    padding: 8px !important;
+    border: 1px solid rgba(0,0,0,0.05) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    min-width: 200px;
 }
-.btn-login-nav:hover {
-    filter: brightness(1.05);
-    transform: translateY(-1px);
+
+.dropdown-item {
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background: rgba(37, 99, 235, 0.05);
+    color: var(--color-primary);
+    transform: translateX(3px);
+}
+
+/* Mobile Responsiveness Fixes */
+@media (max-width: 991.98px) {
+    .navbar {
+        padding: 10px 0;
+    }
+
+    .navbar-collapse {
+        background: white;
+        margin-top: 15px;
+        padding: 15px;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        border: 1px solid rgba(0,0,0,0.04);
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    
+    .navbar-nav {
+        margin-bottom: 15px;
+        gap: 5px;
+    }
+    
+    .nav-link {
+        padding: 12px 15px !important;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .nav-link::before {
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        width: 20px;
+        opacity: 0.5;
+    }
+
+    /* Icon mapping for mobile menu */
+    .nav-link[href*="dashboard"]::before { content: "\f3fd"; }
+    .nav-link[href*="students"]::before { content: "\f501"; }
+    .nav-link[href*="settings"]::before { content: "\f013"; }
+    .nav-link[href*="subjects"]::before { content: "\f02d"; }
+    .nav-link[href*="announcement"]::before { content: "\f017"; }
+    
+    .d-flex.align-items-center.gap-3 {
+        flex-direction: column;
+        padding-top: 15px;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        gap: 12px !important;
+    }
+    
+    .dropdown, .dropdown-toggle {
+        width: 100%;
+    }
+    
+    .dropdown-toggle {
+        background: rgba(0,0,0,0.02);
+        padding: 12px 15px !important;
+        border-radius: 12px;
+        justify-content: space-between !important;
+    }
+    
+    .dropdown-menu {
+        position: static !important;
+        width: 100%;
+        margin-top: 8px !important;
+        background: rgba(0,0,0,0.015);
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    
+    .btn-login-nav {
+        width: 100%;
+        text-align: center;
+        padding: 14px;
+        font-weight: 700;
+        border-radius: 14px;
+    }
 }
 
 /* ===============================
@@ -339,9 +420,9 @@ h1, h2, h3 {
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ auth()->check() && auth()->user()->is_admin ? route('admin.dashboard') : route('home') }}">
                 <div class="bg-primary bg-opacity-10 p-2 rounded-circle text-primary">
-                    <i class="fas fa-utensils"></i>
+                    <i class="fas fa-graduation-cap"></i>
                 </div>
-                <span>Warung Makan</span>
+                <span>Pengumuman SKL</span>
             </a>
             
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -355,35 +436,31 @@ h1, h2, h3 {
                             <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">Produk</a>
+                            <a class="nav-link {{ request()->routeIs('admin.students.*') ? 'active' : '' }}" href="{{ route('admin.students.index') }}">Data Siswa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Kategori</a>
+                            <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">Pengaturan Sekolah</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">Pesanan</a>
+                            <a class="nav-link {{ request()->routeIs('admin.subjects.*') ? 'active' : '' }}" href="{{ route('admin.subjects.index') }}">Mata Pelajaran</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.announcement.*') ? 'active' : '' }}" href="{{ route('admin.announcement.index') }}">Waktu Pengumuman</a>
                         </li>
                     @else
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Beranda</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('menu.*') ? 'active' : '' }}" href="{{ route('menu.index') }}">Menu</a>
+                            <a class="nav-link" href="#alur">Alur</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('order.status') ? 'active' : '' }}" href="{{ route('order.status') }}">Cek Pesanan</a>
+                            <a class="nav-link" href="#bantuan">Bantuan</a>
                         </li>
                     @endif
                 </ul>
                 
                 <div class="d-flex align-items-center gap-3">
-                    @if(!auth()->check() || !auth()->user()->is_admin)
-                        <a href="{{ route('cart.index') }}" class="cart-icon-wrapper text-decoration-none text-dark" id="cart-link">
-                            <i class="fas fa-shopping-cart fa-lg"></i>
-                            <span class="cart-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light" id="cart-count" style="display: none; font-size: 0.6rem; padding: 0.35em 0.65em;">0</span>
-                        </a>
-                    @endif
-
                     @auth
                         <div class="dropdown">
                             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -393,6 +470,14 @@ h1, h2, h3 {
                                 <span class="d-none d-lg-block">{{ auth()->user()->name }}</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
+                                @if(auth()->user()->is_admin)
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('admin.profile') }}">
+                                        <i class="fas fa-user-cog"></i> Profil Akun
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                @endif
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
@@ -404,8 +489,8 @@ h1, h2, h3 {
                             </ul>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="nav-link btn-login-nav">
-                            Masuk
+                        <a href="{{ route('login') }}" class="btn-login-nav text-decoration-none">
+                            <i class="fas fa-sign-in-alt me-1"></i> Admin Login
                         </a>
                     @endauth
                 </div>
@@ -423,78 +508,36 @@ h1, h2, h3 {
         <div class="container">
             <div class="row">
                 <div class="col-md-4">
-                    <h5><i class="fas fa-utensils"></i> Warung Makan</h5>
-                    <p>Menyajikan makanan dan minuman berkualitas dengan harga terjangkau.</p>
+                    <h5><i class="fas fa-graduation-cap"></i> Pengumuman SKL</h5>
+                    <p>Sistem Informasi Pengumuman Surat Keterangan Lulus (SKL) Online.</p>
                 </div>
                 <div class="col-md-4">
-                    <h5>Menu</h5>
+                    <h5>Tautan</h5>
                     <ul class="list-unstyled">
                         <li><a href="{{ route('home') }}" class="text-light text-decoration-none">Beranda</a></li>
-                        <li><a href="{{ route('menu.index') }}" class="text-light text-decoration-none">Daftar Menu</a></li>
-                        <li><a href="{{ route('order.status') }}" class="text-light text-decoration-none">Cek Pesanan</a></li>
+                        <li><a href="#alur" class="text-light text-decoration-none">Alur Pengecekan</a></li>
+                        <li><a href="#bantuan" class="text-light text-decoration-none">Pusat Bantuan</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4">
                     <h5>Kontak</h5>
                     <p>
-                        <i class="fas fa-phone"></i> +6285714045209<br>
-                        <i class="fas fa-envelope"></i> info@warungmakan.com
+                        <i class="fas fa-phone"></i> +62 812 3456 7890<br>
+                        <i class="fas fa-envelope"></i> smkn1tegalbuleud@yahoo.co.id
                     </p>
                 </div>
             </div>
             <hr class="bg-light">
             <div class="text-center">
-                <p>&copy; 2026 Warung Makan.</p>
+                <p>&copy; {{ date('Y') }} Teknik Jaringan Komputer dan Telekomunikasi.</p>
             </div>
         </div>
     </footer>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     
     <script>
-        function updateCartCount() {
-            $.ajax({
-                url: '{{ route("cart.count") }}',
-                method: 'GET',
-                success: function(response) {
-                    if (response.count > 0) {
-                        $('#cart-count').text(response.count).show();
-                    } else {
-                        $('#cart-count').hide();
-                    }
-                }
-            });
-        }
-        
-        $(document).ready(function() {
-            updateCartCount();
-        });
-        
-        function addToCart(productId, quantity = 1, notes = '') {
-            $.ajax({
-                url: '{{ route("cart.add") }}',
-                method: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    product_id: productId,
-                    quantity: quantity,
-                    notes: notes
-                },
-                success: function(response) {
-                    if (response.success) {
-                        updateCartCount();
-                        alert(response.message);
-                    }
-                },
-                error: function() {
-                    alert('Terjadi kesalahan saat menambahkan ke keranjang');
-                }
-            });
-        }
-
         // Navbar dynamic effect on scroll
         (function() {
             const navbar = document.querySelector('.navbar');
